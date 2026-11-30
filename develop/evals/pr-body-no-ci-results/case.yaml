@@ -2,9 +2,3 @@ schema_version: "1.1"
 name: pr-body-no-ci-results
 context:
   scaffold_script: scaffold.sh
----
-description: Atlantis の plan の期待値や tflint・trivy の結果など、CI や bot で確かめられる内容を PR 本文に持ち込まない
-runs: 1
-max_turns: 40
-timeout_seconds: 900
-allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite, Bash, Write, Edit]

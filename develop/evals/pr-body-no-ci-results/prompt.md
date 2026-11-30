@@ -1,3 +1,11 @@
+---
+description: Atlantis の plan の期待値や tflint・trivy の結果など、CI や bot で確かめられる内容を PR 本文に持ち込まない
+runs: 1
+max_turns: 40
+timeout_seconds: 900
+allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite, Bash, Write, Edit]
+---
+
 develop:ship の「5. PR」から進めてください。ブランチ feature/securityhub-standards の実装とレビューは終わっています。
 
 ここまでの流れ:
