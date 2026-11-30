@@ -55,13 +55,15 @@ developer の成果物の受け入れの観点:
 
 ## 3. simplify と AI レビュー
 
-`simplify` スキルで差分全体を 4 観点で見直し、意図した挙動を保つ指摘を採用する。続けて観点ごとにサブエージェントで AI レビューし、指摘を、該当行と問題が起きる入力や手順を添えて `kind: "finding"` の JSON で scratchpad に書かせる（`code` は correctness ほか、`docs` は整合性、`shared` は対象外の参照元を含める。2 の全体レビューを correctness とする）。`error` は直して commit し、`info`・`warn` は 4 で lensdiff に流す。simplify で採用しなかった指摘も、メインエージェントが `warn` の finding として findings JSON に書き起こし、4 で lensdiff に流して人が決める。
+`simplify` スキルで差分全体を 4 観点で見直す。続けて観点ごとにサブエージェントで AI レビューし、指摘を、該当行と問題が起きる入力や手順を添えて `kind: "finding"` の JSON で scratchpad に書かせる（`code` は correctness ほか、`docs` は整合性、`shared` は対象外の参照元を含める。2 の全体レビューを correctness とする）。
+
+simplify と AI レビューの指摘は、severity によらずすべて、メインエージェントが依頼の目的と作業先の規約に照らして採否を決める。採用した指摘は直して commit する。採らない指摘には、採ると何が悪くなるかを理由に書く。採否を人に委ねたまま 4 に進まない。人は 4 で、決めた採否を承認するか覆す。
 
 指摘の受け入れの観点:
 
 - **覆えていない観点**: レビューの観点から漏れた領域がないか。あれば足してもう一度回す。
 - **共通の根**: 複数の指摘が同じ原因から出ていないか。出ていれば原因を直す。
-- **採否**: `error` は採否と理由を、5 の手順7の最終報告に並べる。
+- **採否**: 採否が決まっていない指摘が残っていないか。決めた採否と理由は、4 の lensdiff と 5 の手順7の最終報告に並べる。
 
 ## 4. lensdiff レビュー
 
@@ -72,8 +74,8 @@ command -v lensdiff >/dev/null || npm install -g https://github.com/komtaki/lens
 [ -e ~/.claude/skills/lensdiff ] || npx skills add komtaki/lensdiff --skill lensdiff -g -a claude-code -y
 ```
 
-1. `develop:code-describe` で `overview.md` と `explanations.json` を作る。`shared` の `overview.md` には「対象外の参照元への影響」の節（参照元の数と、挙動が変わらない根拠または合意済みの変化）を置く。
-2. `<repo-dir>` で `lensdiff --merge-base HEAD origin/<base> --overview <overview.md> --comment "$(cat <explanations.json>)" --comment "$(cat <findings.json>)"` を、サンドボックスを外してバックグラウンドのシェルで起動する。`<findings.json>` は「3. simplify と AI レビュー」の `info`・`warn` の指摘。
+1. `develop:code-describe` で `overview.md` と `explanations.json` を作る。`shared` の `overview.md` には「対象外の参照元への影響」の節（参照元の数と、挙動が変わらない根拠または合意済みの変化）を置く。`overview.md` には「レビュー指摘の採否」の節を置き、「3. simplify と AI レビュー」の指摘ごとに、採用して直した内容か、採らなかった理由を並べる。
+2. `<repo-dir>` で `lensdiff --merge-base HEAD origin/<base> --overview <overview.md> --comment "$(cat <explanations.json>)" --comment "$(cat <findings.json>)"` を、サンドボックスを外してバックグラウンドのシェルで起動する。`<findings.json>` は 3 で採らなかった指摘で、`body` の先頭に採らなかった理由を書く。人がこの finding を adopt したら、判断を覆したものとして直す。
 3. 最終行が `✅ Approved`、またはタブを閉じてコメントが出なかったときは承認（閉じることが承認の意思表示なので聞き直さない）。指摘付きの承認なら直して commit する。承認なしの指摘は、直して commit し、解説と指摘の行番号を取り直し、修正で増えた hunk の解説を足して 2 からやり直す。
 4. 承認したら `bash <skill-dir>/approve.sh <repo-top> <base>` で承認を記録する（プロジェクトの門番 hook が読む）。以降の修正は commit して 5 へ進む。
 
@@ -87,7 +89,7 @@ command -v lensdiff >/dev/null || npm install -g https://github.com/komtaki/lens
 6. CI の修正（auto-fix を含む）と bot の指摘への対応は、次の観点で受け入れる。
    - **同じ種類の問題**: 指摘された箇所以外にも、同じ種類の問題がないか。
    - **目的との食い違い**: 修正が、PR の目的や lensdiff で承認された内容を変えていないか。変えていれば、本文を書き直させる。
-7. 既定で決めたこと、台帳の「決めた点」、3 で採らなかった `error` とその理由を、最終報告に並べる。
+7. 既定で決めたこと、台帳の「決めた点」、3 で採らなかった指摘とその理由を、最終報告に並べる。
 
 ## 止めて聞く場面
 
