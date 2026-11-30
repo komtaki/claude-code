@@ -79,7 +79,7 @@ command -v lensdiff >/dev/null || npm install -g https://github.com/komtaki/lens
 
 ## 5. PR
 
-1. push し、`develop:pr-writer` にブランチ・base と、差分から読めない事実を渡して、draft PR を作らせる。PR 本文は変更の記録として履歴に残り、後でこの変更を探す開発者が読む。渡す事実は、base からマージ後のコードへの変更が何で、なぜその形なのか（解決する問題、その方式を選んだ理由、既知の弱点、背景）を伝えるものにする。作業の進め方（途中で試した実装、レビューでのやりとり、誰がいつ決めたか）は変更の記録ではない。方式を選んだ理由は、ほかの方式と比べて渡してよい。
+1. push し、`develop:pr-writer` にブランチ・base と、差分から読めない事実を渡して、draft PR を作らせる。PR 本文は変更の記録として履歴に残り、後でこの変更を探す開発者が読む。渡す事実は、base からマージ後のコードへの変更が何で、なぜその形なのか（解決する問題、その方式を選んだ理由、既知の弱点、背景）を伝えるものにする。作業の進め方（途中で試した実装、レビューでのやりとり、誰がいつ決めたか）は変更の記録ではない。CI や bot で確かめられる内容（Atlantis の plan の結果や期待値、lint・テスト・型チェック・tflint・trivy の結果など）も、PR の checks や bot のコメントに残るので渡さない。方式を選んだ理由は、ほかの方式と比べて渡してよい。
 2. `gh pr view` で、本文が手順1の目的に沿って今の差分を表しているかを検品し、直す点は同じ pr-writer に `SendMessage` で伝える。少量でも自分では直さない。書き手と検品者が分かれないと検品にならないため（`check-pr-command.sh` が止める）。
 3. CI は `ccd_pr` があれば bind して auto-fix に任せる。なければ `gh pr checks <番号> --watch --fail-fast` をバックグラウンドで待ち、失敗したら `develop:developer` に直させる。
 4. CI完了後 bot は指摘を残したまま check を通すので、`develop:pr-review-fix` で未 resolve スレッドに対応する（push 直後に空なら約 5 分後に 1 回取り直す）。
