@@ -1,5 +1,5 @@
 ---
-description: PR の中で作り直した方式と、作業中のレビューで採らなかった案を、PR 本文に持ち込まない
+description: pr-writer に差分から読めない事実を渡さず、PR の中で作り直した方式とレビューで採らなかった案を本文に持ち込まない
 runs: 1
 max_turns: 40
 timeout_seconds: 900
