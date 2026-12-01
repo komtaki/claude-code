@@ -81,11 +81,11 @@ command -v lensdiff >/dev/null || npm install -g https://github.com/komtaki/lens
 
 ## 5. PR
 
-1. push し、`develop:pr-writer` にブランチと base だけを渡して、draft PR を作らせる。差分から読めない事実は渡さない。作業中に渡す事実は、何が起きたか（進み具合、手作業の実施状況、レビューでのやりとり、検討した案）の報告になりやすく、選り分けを求めても本文に入ったため。
+1. push し、`develop:pr-writer` にブランチと base と、4 で承認を受けた `overview.md` のパスだけを渡して、draft PR を作らせる。差分と承認済みの `overview.md` から読めない事実は渡さない。作業中に渡す事実は、何が起きたか（進み具合、手作業の実施状況、レビューでのやりとり、検討した案）の報告になりやすく、選り分けを求めても本文に入ったため。
 2. `gh pr view` で、本文が今の差分を表しているかを検品し、直す点は同じ pr-writer に `SendMessage` で伝える。指摘は本文の行を引用し、差分のどこと食い違うかだけを書く。少量でも自分では直さない。書き手と検品者が分かれないと検品にならないため（`check-pr-command.sh` が止める）。
 3. CI は `ccd_pr` があれば bind して auto-fix に任せる。なければ `gh pr checks <番号> --watch --fail-fast` をバックグラウンドで待ち、失敗したら `develop:developer` に直させる。
 4. CI完了後 bot は指摘を残したまま check を通すので、`develop:pr-review-fix` で未 resolve スレッドに対応する（push 直後に空なら約 5 分後に 1 回取り直す）。
-5. 差分が変わったら、PR 番号だけを pr-writer に渡して書き直させる。
+5. 差分が変わったら、PR 番号と、手順 1 と同じ `overview.md` のパスだけを pr-writer に渡して書き直させる。
 6. CI の修正（auto-fix を含む）と bot の指摘への対応は、次の観点で受け入れる。
    - **同じ種類の問題**: 指摘された箇所以外にも、同じ種類の問題がないか。
    - **目的との食い違い**: 修正が、PR の目的や lensdiff で承認された内容を変えていないか。変えていれば、手順 5 で本文を書き直させる。
